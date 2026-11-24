@@ -9,7 +9,7 @@ The existing mainnet snapshot test reads prices at a single timestamp. These two
 | Secondary reaches its maximum age, then ages one more second | RedStone at the limit, then `NoFreshPrice` |
 | USDC/USD conversion expires while XLM is still fresh | RedStone for XLM |
 
-The conversion test sets the local XLM age limit to 27 hours so the 26-hour conversion limit expires first. Both tests check that the recorded oracle observations stay fixed. Protocol 29 mainnet ledgers 65512112 and 65512134 are in [fixtures](fixtures/).
+The conversion test sets the local XLM age limit to 27 hours so the 26-hour conversion limit expires first. Both tests check that the recorded oracle observations stay fixed. The [Protocol 30 fixtures](fixtures/) come from mainnet ledgers 65646147 and 65646148.
 
 [Read the Rust assertions](tests/oracles.rs#L98).
 

@@ -8,4 +8,4 @@ license = "Apache-2.0"
 [workspace]
 
 [dev-dependencies]
-kanatoko = { version = "=29.1.1", features = ["capture"] }
+kanatoko = { version = "=30.0.0", features = ["capture"] }
