@@ -33,22 +33,22 @@ fn feed(fork: &ScenarioFork<'_>, oracle: &Address, token: &Address) -> PriceData
         .unwrap()
 }
 
-fn route(
-    fork: &ScenarioFork<'_>,
-    token: &Address,
-    reflector: bool,
-    max_age_secs: u64,
-) -> nav::Route {
+enum Kind {
+    RedStone,
+    Reflector,
+}
+
+fn route(fork: &ScenarioFork<'_>, kind: Kind, token: &Address, max_age_secs: u64) -> nav::Route {
+    let (oracle, quote, source) = match kind {
+        Kind::RedStone => (REDSTONE, nav::Quote::Usd, "redstone"),
+        Kind::Reflector => (REFLECTOR, nav::Quote::Usdc, "reflector"),
+    };
     nav::Route {
-        oracle: fork.contract(if reflector { REFLECTOR } else { REDSTONE }),
+        oracle: fork.contract(oracle),
         feed: nav::Feed::Sep40(nav::Asset::Stellar(token.clone())),
-        quote: if reflector {
-            nav::Quote::Usdc
-        } else {
-            nav::Quote::Usd
-        },
+        quote,
         max_age_secs,
-        source: Symbol::new(fork.env(), if reflector { "reflector" } else { "redstone" }),
+        source: Symbol::new(fork.env(), source),
     }
 }
 
@@ -62,13 +62,13 @@ fn configure(fork: &ScenarioFork<'_>, reflector_age: u64) -> Address {
     // Exactly the existing mainnet test's USDC routes; conversion uses its USD-quoted secondary.
     client.set_route(
         &usdc,
-        &route(fork, &usdc, true, 900),
-        &Some(route(fork, &usdc, false, 26 * 3600)),
+        &route(fork, Kind::Reflector, &usdc, 15 * 60),
+        &Some(route(fork, Kind::RedStone, &usdc, 26 * 3600)),
     );
     client.set_route(
         &xlm,
-        &route(fork, &xlm, true, reflector_age),
-        &Some(route(fork, &xlm, false, 26 * 3600)),
+        &route(fork, Kind::Reflector, &xlm, reflector_age),
+        &Some(route(fork, Kind::RedStone, &xlm, 26 * 3600)),
     );
     address
 }
